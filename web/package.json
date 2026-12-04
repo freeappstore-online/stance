@@ -7,6 +7,7 @@
     "build": "pnpm generate:icons && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "typecheck": "tsc -b --pretty false",
     "generate:icons": "pwa-assets-generator --manifest=false"
   },
   "dependencies": {

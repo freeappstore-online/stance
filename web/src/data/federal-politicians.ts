@@ -8,7 +8,8 @@
   { name: 'Abortion Policy', ends: 'Broad access / fewer restrictions ↔ restricted access', topics: 'Access, legal restrictions and service provision.' },
   { name: 'Transgender Rights & Policy', ends: 'Recognition / rights ↔ restrictions on recognition / rights', topics: 'Legal recognition, discrimination protections and access to services.' },
 ] as const;
-export type Assessment = { score: number | null; source?: string; url?: string; date?: string; rationale?: string };
+export type EvidenceSource = { source: string; url: string; date: string; rationale: string };
+export type Assessment = ({ score: number } & EvidenceSource) | { score: null } | { conflicting: true; sources: [EvidenceSource, EvidenceSource, ...EvidenceSource[]] };
 const known = (score: number, date: string, source: string, url: string, rationale: string): Assessment => ({ score, date, source, url, rationale });
 const build = (entries: Record<number, Assessment>): Assessment[] => axes.map((_, i) => entries[i] ?? { score: null });
 export const politicians = [
