@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import FederalCompass from "./FederalCompass";
 import { initApp } from "@freeappstore/sdk";
 import { PageHeader, Shell } from "@freeappstore/sdk/ui";
 
@@ -41,8 +42,8 @@ export default function App() {
   return <Shell app={fas} appName="Stance" nav={[{ label: "Compare", href: "/", title: "Stance — Parliamentary Records" }]} about="Stance separates sourced real parliamentary records from an invented demonstration."><Comparison /></Shell>;
 }
 function Comparison() {
-  const [mode, setMode] = useState<"real" | "demo">("real");
-  return <><div className="comparison mode-switch" aria-label="Evidence mode"><div className="topic-buttons"><button type="button" aria-pressed={mode === "real"} onClick={() => setMode("real")}>Real records</button><button type="button" aria-pressed={mode === "demo"} onClick={() => setMode("demo")}>Fictional demo</button></div></div>{mode === "real" ? <RealRecords /> : <DemoComparison />}</>;
+  const [mode, setMode] = useState<"real" | "demo" | "federal">("real");
+  return <><div className="comparison mode-switch" aria-label="Evidence mode"><div className="topic-buttons"><button type="button" aria-pressed={mode === "federal"} onClick={() => setMode("federal")}>Federal comparison</button><button type="button" aria-pressed={mode === "real"} onClick={() => setMode("real")}>Real records</button><button type="button" aria-pressed={mode === "demo"} onClick={() => setMode("demo")}>Fictional demo</button></div></div>{mode === "real" ? <RealRecords /> : mode === "federal" ? <FederalCompass /> : <DemoComparison />}</>;
 }
 
 const hansard = "https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-34033";
