@@ -38,9 +38,47 @@ const topics: { title: string; question: string; positions: Position[] }[] = [
 ];
 
 export default function App() {
-  return <Shell app={fas} appName="Stance" nav={[{ label: "Compare", href: "/", title: "Stance — Fictional Policy Comparison" }]} about="Stance is a fictional demonstration; its people, parties, records and assessments are invented."><Comparison /></Shell>;
+  return <Shell app={fas} appName="Stance" nav={[{ label: "Compare", href: "/", title: "Stance — Fictional Policy Comparison" }]} about="Stance separates sourced real parliamentary records from an invented demonstration."><Comparison /></Shell>;
 }
 function Comparison() {
+  const [mode, setMode] = useState<"real" | "demo">("real");
+  return <><div className="comparison mode-switch" aria-label="Evidence mode"><div className="topic-buttons"><button type="button" aria-pressed={mode === "real"} onClick={() => setMode("real")}>Real records</button><button type="button" aria-pressed={mode === "demo"} onClick={() => setMode("demo")}>Fictional demo</button></div></div>{mode === "real" ? <RealRecords /> : <DemoComparison />}</>;
+}
+
+const hansard = "https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-34033";
+const minutes = "https://www.parliament.vic.gov.au/492e02/globalassets/house-paper-documents/house-paper-7043/m150m151m152.pdf";
+const members = [
+  { name: "Harriet Shing", vote: "Aye", statement: "Shing moved the motion and said the government continued to support the amendments. She described the affordable housing contribution provision as a new power whose details and regulations remained to be worked through." },
+  { name: "Sarah Mansfield", vote: "Aye", statement: "Mansfield welcomed the affordable housing amendment and said its effect would depend on regulations and use of the new power." },
+  { name: "Jeff Bourman", vote: "No", statement: "" },
+  { name: "David Davis", vote: "Aye", statement: "Davis criticised the bill, welcomed some amendments and said he would not oppose the amendments and would allow them to pass." },
+];
+function RealRecords() {
+  const [dimension, setDimension] = useState("Housing and planning");
+  const [left, setLeft] = useState(0);
+  const [right, setRight] = useState(2);
+  const [filter, setFilter] = useState("All evidence");
+  return <main className="comparison">
+    <p className="eyebrow">REAL RECORDS ? VICTORIA</p>
+    <PageHeader title="Parliamentary records" description="A small, manually reviewed pilot. The fictional demo is separate." />
+    <div className="intro">These records describe one division, not an overall housing position. No party position or ideology is inferred. A member not named in a division has an unknown vote here; absence is not inferred.</div>
+    <section><div className="section-heading"><h2>Dimensions</h2><span>Choose a topic</span></div><div className="topic-buttons">{["Housing and planning", "Universal basic income", "Carbon tax", "Local transit", "Clean energy"].map(item => <button key={item} type="button" aria-pressed={dimension === item} onClick={() => setDimension(item)}>{item}</button>)}</div></section>
+    {dimension !== "Housing and planning" ? <section className="question-section"><h2>{dimension}</h2><p>No reviewed real records for this dimension.</p></section> : <section className="question-section">
+      <p className="eyebrow">THE DIVISION ? 4 FEBRUARY 2026</p>
+      <h2>How did each member vote on the Council?s and Assembly?s amendments?</h2>
+      <p>Victorian Parliament ? Legislative Council ? consideration of Assembly message and further amendments ? <em>Planning Amendment (Better Decisions Made Faster) Bill 2025</em>.</p>
+      <p><strong>Motion:</strong> That the Council does not insist on its amendments 1, 2, 5 and 6 to the bill, and agrees to the further amendments made by the Assembly.</p>
+      <p>The motion passed: 35 Ayes, 1 No. <a href={hansard}>Official Hansard and named division</a> ? <a href={minutes}>Official Council minutes, item 16</a></p>
+      <div className="controls"><label>Compare first member<select value={left} onChange={e => setLeft(Number(e.target.value))}>{members.map((m,i) => <option value={i} key={m.name}>{m.name}</option>)}</select></label><label>Compare second member<select value={right} onChange={e => setRight(Number(e.target.value))}>{members.map((m,i) => <option value={i} key={m.name}>{m.name}</option>)}</select></label><label>Evidence type<select value={filter} onChange={e => setFilter(e.target.value)}><option>All evidence</option><option>Statement</option><option>Recorded vote</option></select></label></div>
+      <div className="positions">{[left,right].map((index, side) => { const member = members[index]; return <article className="position" key={side}><div className="position-heading"><h3>{member.name}</h3><span className="stance">{member.vote}</span></div><p>Recorded {member.vote} on this motion only.</p><h4>Reviewed evidence</h4><div className="evidence-list">
+        {filter !== "Statement" && <details><summary>Named division <small>Recorded vote ? 4 February 2026</small></summary><p>{member.name} is listed among the {member.vote === "Aye" ? "Ayes" : "Noes"}. The motion concerned the specific amendment package described above.</p><p><a href={hansard}>Read the official Hansard division</a> ? <a href={minutes}>Read the official minutes</a></p></details>}
+        {filter !== "Recorded vote" && (member.statement ? <details><summary>Contribution to debate <small>Statement ? 4 February 2026</small></summary><p>{member.statement}</p><p><a href={hansard}>Read the statement in its Hansard context</a></p></details> : <p className="helper">No reviewed statement for this member in this debate. This does not imply a position.</p>)}
+      </div></article>; })}</div>
+      <p className="footnote">Only four named members are included in this pilot. The official division lists all recorded votes; other members? votes have not been reviewed here. No party scores or overall assessments are calculated.</p>
+    </section>}
+  </main>;
+}
+function DemoComparison() {
   const [selected, setSelected] = useState(2);
   const [left, setLeft] = useState(0);
   const [right, setRight] = useState(2);
@@ -71,3 +109,4 @@ function Comparison() {
     <p className="footnote">All content is fictional and for demonstration only. A lack of evidence is not a position; source counts do not indicate confidence.</p>
   </main>;
 }
+
