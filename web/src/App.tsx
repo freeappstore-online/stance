@@ -38,7 +38,7 @@ const topics: { title: string; question: string; positions: Position[] }[] = [
 ];
 
 export default function App() {
-  return <Shell app={fas} appName="Stance" nav={[{ label: "Compare", href: "/", title: "Stance — Fictional Policy Comparison" }]} about="Stance separates sourced real parliamentary records from an invented demonstration."><Comparison /></Shell>;
+  return <Shell app={fas} appName="Stance" nav={[{ label: "Compare", href: "/", title: "Stance — Parliamentary Records" }]} about="Stance separates sourced real parliamentary records from an invented demonstration."><Comparison /></Shell>;
 }
 function Comparison() {
   const [mode, setMode] = useState<"real" | "demo">("real");
@@ -109,4 +109,5 @@ function DemoComparison() {
     <p className="footnote">All content is fictional and for demonstration only. A lack of evidence is not a position; source counts do not indicate confidence.</p>
   </main>;
 }
+
 
